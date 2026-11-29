@@ -1177,7 +1177,7 @@ Markdown:"""
 
 
 def _refresh_brief(folder: Path) -> None:
-    """Mark a cached study as current for the project as it now stands."""
+    """LUNA a cached study as current for the project as it now stands."""
     try:
         from core.code_checks import fingerprint
         key = hashlib.sha1(str(folder).lower().encode()).hexdigest()[:16]

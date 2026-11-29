@@ -1,6 +1,6 @@
 """gui/window.py — MainWindow — lays the HUD out and owns every signal the rest of the app talks to.
 
-Split out of ui.py in Mark LVII; behaviour unchanged."""
+Split out of ui.py in LUNA; behaviour unchanged."""
 from __future__ import annotations
 
 import json
@@ -292,7 +292,7 @@ class MainWindow(QMainWindow):
         # STILL PICTURE needs a scene and a view and nothing else. A Qt
         # install without the multimedia plugins can still put a photo where
         # the avatar sits, and `generate_image` has been looking for somewhere
-        # to show its own output since Mark LV.
+        # to show its own output since LUNA.
         self._video_scene = QGraphicsScene(self)
         self._image_item = QGraphicsPixmapItem()
         self._image_item.setTransformationMode(
@@ -2304,7 +2304,7 @@ class MainWindow(QMainWindow):
                 f"{i}. [{r['type']}] {r['question']} | they answered: "
                 f"{r['given'] or '(blank)'} | expected: {r['answer']} | {state}")
         lines.append(
-            "Mark every question flagged NEEDS MARKING yourself — accept an answer "
+            "LUNA every question flagged NEEDS MARKING yourself — accept an answer "
             "that means the same thing. Then tell them how they did in their own "
             "language: the score, what they got wrong and why, in a couple of "
             "sentences. Offer another round only if it fits. "
