@@ -598,7 +598,11 @@ class HoloPanel(QWidget):
         self._skew = 0.0  # soft UI — skew ignored
         del skew
         self._header_widgets: list[QWidget] = []
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        # Opaque plate — the arc reactor must not bleed through drawers,
+        # content, quiz, or any other floating module.
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setAutoFillBackground(True)
+        self.setStyleSheet(f"HoloPanel {{ background: {C.DARK}; border: none; }}")
         self.body = QVBoxLayout(self)
         top = self.HEADER + 6 if title else pad
         self.body.setContentsMargins(pad + 2, top, pad + 2, pad + 4)
@@ -645,6 +649,7 @@ class HoloPanel(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         W, H = self.width(), self.height()
+        p.fillRect(0, 0, W, H, qcol(C.DARK))
         paint_module_plate(p, W, H)
 
         if self._title:
