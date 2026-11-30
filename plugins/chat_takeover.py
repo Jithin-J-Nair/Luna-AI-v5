@@ -1,7 +1,7 @@
 """
-JARVIS plugin — Chat Takeover (Live-session screen vision + auto-reply).
+LUNA plugin — Chat Takeover (Live-session screen vision + auto-reply).
 
-"JARVIS, take over this conversation" — JARVIS watches the chat that is
+"LUNA, take over this conversation" — LUNA watches the chat that is
 open on the screen and, whenever the other person sends a new message,
 reads it straight from a screenshot (no clicking, no selecting, no
 copying), writes a reply in the user's own Jithin-style texting voice
@@ -207,7 +207,7 @@ def _grab_screen():
 
         # If there are multiple physical monitors, pick the one holding the
         # cursor — this way the takeover works even when the chat is on
-        # monitor #2 while JARVIS was launched on monitor #1.
+        # monitor #2 while LUNA was launched on monitor #1.
         if len(monitors) > 2:
             try:
                 import pyautogui
@@ -524,7 +524,7 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
         for them, mine in _state["exchanges"][-_PANEL_EXCHANGES:]:
             if them:
                 lines.append(f"→ Them: {them}")
-            lines.append(f"← JARVIS: {mine}")
+            lines.append(f"← LUNA: {mine}")
             lines.append("")
         try:
             player.show_content("💬 CHAT TAKEOVER", "\n".join(lines).strip())
@@ -539,7 +539,7 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
     try:
         # the focus guard learns its window at the FIRST paste (that's when
         # the user is certainly on the chat) — never at start, where they may
-        # still be talking to JARVIS with the chat not even open yet
+        # still be talking to LUNA with the chat not even open yet
         focus_id = None
 
         system = _LIVE_SYSTEM
@@ -554,11 +554,11 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
                 engine = _LiveEngine(api_key, system)
                 _state["engine"] = "live"
             except Exception as e:
-                _log(f"JARVIS: Live engine init failed ({e}) — using REST.")
+                _log(f"LUNA: Live engine init failed ({e}) — using REST.")
                 engine = _RestEngine(api_key, user_instruction)
                 _state["engine"] = "rest"
 
-        _log(f"JARVIS: Chat takeover armed ({_state['engine']} engine) — "
+        _log(f"LUNA: Chat takeover armed ({_state['engine']} engine) — "
              f"pasting into the focused input box (no clicking); the focus "
              f"guard locks onto the chat window at the first reply. Watching "
              f"the screen every {_POLL_SECONDS}s.")
@@ -589,7 +589,7 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
 
                 if not verdict or upper.startswith("STANDBY"):
                     if not seen_chat and verdict:
-                        _log("JARVIS: Chat in sight — monitoring the "
+                        _log("LUNA: Chat in sight — monitoring the "
                              "conversation now.")
                     seen_chat = True
                     misses = 0
@@ -599,7 +599,7 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
                         # the user may still be opening the conversation —
                         # wait patiently, never give up before seeing a chat
                         if misses == 0:
-                            _log("JARVIS: No chat visible yet — waiting for "
+                            _log("LUNA: No chat visible yet — waiting for "
                                  "you to open the conversation.")
                         misses = 1
                     else:
@@ -607,14 +607,14 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
                         if misses >= _MAX_MISSES:
                             ended = ("the chat window disappeared from the "
                                      "screen")
-                            _log("JARVIS: Chat takeover ended — I can no "
+                            _log("LUNA: Chat takeover ended — I can no "
                                  "longer see the conversation on screen.")
                             break
 
                 elif len(verdict) > _MAX_REPLY_CHARS:
                     # a real chat reply is never this long — model chatter,
                     # never paste it
-                    _log("JARVIS: Skipped an over-long engine output "
+                    _log("LUNA: Skipped an over-long engine output "
                          f"({len(verdict)} chars).")
 
                 elif verdict == last_burst:
@@ -636,14 +636,14 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
                             # we will ever paste into
                             focus_id = cur_win
                             if focus_id is not None:
-                                _log("JARVIS: Focus guard locked onto the "
+                                _log("LUNA: Focus guard locked onto the "
                                      "chat window.")
                         elif cur_win not in (None, focus_id):
                             # only block when we KNOW the window changed —
                             # None (unknown) still passes so we don't lock
                             # the user out on systems where pygetwindow
                             # can't identify the app
-                            _log("JARVIS: Reply held — focus is not on the "
+                            _log("LUNA: Reply held — focus is not on the "
                                  "chat window. Click the message box to let "
                                  "me continue.")
                             break
@@ -658,18 +658,18 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
                         recent_replies.append(" / ".join(sent))
                         del recent_replies[:-3]   # remember the last 3 bursts
                         prev_raw = None   # our messages change the screen
-                        _log(f"JARVIS: Auto-replied ({len(sent)} message"
+                        _log(f"LUNA: Auto-replied ({len(sent)} message"
                              f"{'s' if len(sent) > 1 else ''}) — "
                              f"“{' | '.join(sent)[:120]}”")
                         _panel()
 
             except pyautogui.FailSafeException:
                 ended = "failsafe (mouse in screen corner)"
-                _log("JARVIS: Chat takeover aborted by failsafe corner.")
+                _log("LUNA: Chat takeover aborted by failsafe corner.")
                 break
             except Exception as e:
                 errors += 1
-                _log(f"JARVIS: Chat takeover hiccup ({errors}/{_MAX_ERRORS}): {e}")
+                _log(f"LUNA: Chat takeover hiccup ({errors}/{_MAX_ERRORS}): {e}")
                 if errors >= _MAX_ERRORS:
                     if _state["engine"] == "live":
                         # Live keeps failing — degrade to REST, keep going
@@ -680,7 +680,7 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
                         engine = _RestEngine(api_key, user_instruction)
                         _state["engine"] = "rest"
                         errors = 0
-                        _log("JARVIS: Live engine unavailable — switched to "
+                        _log("LUNA: Live engine unavailable — switched to "
                              "the REST fallback engine.")
                     else:
                         ended = f"too many consecutive errors (last: {e})"
@@ -699,7 +699,7 @@ def _takeover_loop(user_instruction: str, duration_s: float, player,
             except Exception:
                 pass
         _state["ended"] = ended
-        _log(f"JARVIS: Chat takeover over ({ended}) — "
+        _log(f"LUNA: Chat takeover over ({ended}) — "
              f"{len(_state['exchanges'])} replies sent this run.")
 
 
@@ -735,7 +735,7 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
         with _state_lock:
             if _running():
                 # the main model sometimes issues a duplicate start call for
-                # the same spoken request — keep JARVIS from announcing twice
+                # the same spoken request — keep LUNA from announcing twice
                 if time.time() - _state.get("started_at", 0) < _START_DEBOUNCE:
                     return ("(Duplicate start call ignored — the takeover is "
                             "already active and was already announced. Do "
