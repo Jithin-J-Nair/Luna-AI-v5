@@ -57,7 +57,7 @@ except Exception:      # pragma: no cover — the classic core still draws
 
 
 class HudCanvas(QWidget):
-    def __init__(self, face_path: str, assistant_name: str = "J.A.R.V.I.S", parent=None):
+    def __init__(self, face_path: str, assistant_name: str = "LUNA", parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
         self.setMinimumSize(300, 300)
@@ -130,7 +130,7 @@ class HudCanvas(QWidget):
         self._reactor_web = None
         self._reactor_web_ready = False
         self._reactor_web_t = 0.0
-        self._reactor_html = BASE_DIR / "assets" / "jarvis_arc_reactor_embed.html"
+        self._reactor_html = BASE_DIR / "assets" / "luna_arc_reactor_embed.html"
         self._init_reactor_web()
 
         self._tmr = QTimer(self)
@@ -186,16 +186,16 @@ class HudCanvas(QWidget):
         self._reactor_web_t = now
         level = max(0.0, min(1.0, float(amp)))
         js = (
-            "window.jarvis && window.jarvis.setState("
+            "window.luna && window.luna.setState("
             + json.dumps(str(self.state))
             + ");"
-            + "window.jarvis && window.jarvis.setMuted("
+            + "window.luna && window.luna.setMuted("
             + ("true" if self.muted else "false")
             + ");"
-            + "window.jarvis && window.jarvis.setSpeaking("
+            + "window.luna && window.luna.setSpeaking("
             + ("true" if self.speaking else "false")
             + ");"
-            + f"window.jarvis && window.jarvis.setLevel({level:.4f});"
+            + f"window.luna && window.luna.setLevel({level:.4f});"
         )
         try:
             self._reactor_web.page().runJavaScript(js)
@@ -349,7 +349,7 @@ class HudCanvas(QWidget):
         dt = now - self._step_t
         self._step_t = now
         # Integrated, not derived from absolute time: multiplying wall-clock by
-        # a rate that changes with state jumps the rings the instant JARVIS
+        # a rate that changes with state jumps the rings the instant LUNA
         # starts talking. Same lesson the head's sway taught.
         self._core_phase += min(0.10, max(0.0, dt))
 
@@ -590,7 +590,7 @@ class HudCanvas(QWidget):
         p.drawEllipse(QRectF(cx - inner, cy - inner, inner * 2, inner * 2))
 
         # 9. The name, sized from the string rather than from the radius alone:
-        #    "J.A.R.V.I.S" and a name someone renamed to "MAX" are very
+        #    "LUNA" and a name someone renamed to "MAX" are very
         #    different widths, and a fixed fraction of r spills one of them past
         #    the ring it is supposed to sit inside.
         name = self._assistant_name or ""

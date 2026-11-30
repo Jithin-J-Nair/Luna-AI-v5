@@ -1,7 +1,7 @@
 """gui/shield_paint.py — premium dark stage + voice-core paint helpers.
 
 Token language from the app's design system (dark neutrals, indigo energy,
-soft radius). JARVIS concept: a quiet laboratory OS with one luminous core
+soft radius). LUNA concept: a quiet laboratory OS with one luminous core
 and floating glass modules — not a busy cyan HUD skin.
 """
 from __future__ import annotations
