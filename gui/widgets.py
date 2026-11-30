@@ -45,7 +45,7 @@ from PyQt6.QtGui import QPolygonF, QTextBlockFormat, QTextCharFormat
 
 from gui.style import (blend, chamfer, hud_font, mono_font, px_font, scroll_css, slant, with_alpha)
 from gui.shield_paint import (
-    paint_carbon, paint_float_shadow, paint_module_plate, paint_ring_field,
+    paint_carbon, paint_float_shadow, paint_module_plate,
 )
 
 
@@ -573,7 +573,7 @@ class _CameraPreview(QWidget):
 # re-themes live with the accent picker at no cost.
 
 class GlassRoot(QWidget):
-    """Laboratory stage + quiet ring field. Modules float as glass above it."""
+    """Laboratory stage. Modules float as glass above it."""
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -583,7 +583,6 @@ class GlassRoot(QWidget):
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         W, H = self.width(), self.height()
         paint_carbon(p, W, H)
-        paint_ring_field(p, W * 0.50, H * 0.42, min(W, H) * 0.42, labels=())
         p.end()
 
 

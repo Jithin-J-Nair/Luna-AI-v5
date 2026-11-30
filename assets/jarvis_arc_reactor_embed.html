@@ -284,7 +284,7 @@ function drawMain(){
   c.lineJoin='round';
   c.beginPath();
   for(let i=0;i<3;i++){
-    const a=Math.sin(t*0.8)*0.03-Math.PI/2+i/3*TAU;
+    const a=-Math.PI/2+i/3*TAU;
     const x=Math.cos(a)*rT,y=Math.sin(a)*rT;
     i===0?c.moveTo(x,y):c.lineTo(x,y);
   }

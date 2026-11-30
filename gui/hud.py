@@ -48,7 +48,7 @@ from gui.theme import (
 )
 
 from gui.style import blend, chamfer, px_font, slant, with_alpha
-from gui.shield_paint import paint_carbon, paint_ring_field
+from gui.shield_paint import paint_carbon
 
 try:
     from gui.reactor import Reactor3D
@@ -164,14 +164,17 @@ class HudCanvas(QWidget):
         self._reactor_web_ready = bool(ok)
 
     def _reactor_rect(self, W: int, H: int) -> QRect:
-        """Rect for the reactor centrepiece inside the HUD top band."""
-        cx, cy = W / 2, H / 2
+        """Rect for the reactor centrepiece — true centre of the HUD band."""
+        cx, cy = W / 2.0, H / 2.0
         fw = min(W, H)
         sy = min(cy + fw * 0.38, H - 74.0)
         band_t = 30.0
         band_h = max(60.0, sy - 14.0 - band_t)
         side = int(max(120.0, min(band_h * 0.96, W * 0.62)))
-        return QRect(int(cx - side / 2), int(band_t + (band_h - side) / 2), side, side)
+        # Round from the band centre so a half-pixel never biases left/up.
+        x = int(round(cx - side / 2.0))
+        y = int(round(band_t + (band_h - side) / 2.0))
+        return QRect(x, y, side, side)
 
     def _sync_reactor_web(self, amp: float) -> None:
         """Push live HUD state into the HTML reactor animation."""
@@ -295,11 +298,10 @@ class HudCanvas(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        cx, cy = W / 2, H * 0.46
-
+        # Atmosphere only. Ring ticks / arc accents used to sit here too, but
+        # with the HTML reactor (transparent) they showed through as a second,
+        # slightly off-centre line set — the "unrelated" design in the HUD.
         paint_carbon(p, W, H)
-        R = min(W, H) * 0.40
-        paint_ring_field(p, cx, cy, R, labels=())
         p.end()
         return pm
 
