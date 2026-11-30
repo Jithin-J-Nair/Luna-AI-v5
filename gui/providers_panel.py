@@ -144,7 +144,7 @@ class ProvidersOverlay(_HudOverlay):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             ProvidersOverlay {{
-                background: rgba(1, 5, 9, 240);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 8px;
             }}

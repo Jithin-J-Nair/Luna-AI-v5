@@ -116,9 +116,11 @@ def paint_float_shadow(p: QPainter, rect: QRectF, radius: float = GLASS_RADIUS) 
 
 def paint_module_plate(p: QPainter, W: int, H: int, cut: float = 16,
                        skew: float = 0.0) -> object:
-    """Floating glass module — soft radius, translucent fill over the stage.
+    """Floating module plate — soft radius, fully opaque fill over the stage.
 
-    `cut` / `skew` kept for call-site compatibility; plates are always rounded.
+    Opaque on purpose: the arc reactor behind these panels must not bleed
+    through. `cut` / `skew` kept for call-site compatibility; plates are
+    always rounded.
     """
     del cut, skew
     r = float(GLASS_RADIUS)
@@ -126,11 +128,11 @@ def paint_module_plate(p: QPainter, W: int, H: int, cut: float = 16,
     rect = QRectF(pad, pad, W - pad * 2, H - pad * 2)
     paint_float_shadow(p, rect, r)
 
-    # Elevated glass fill (functional layer over content).
+    # Solid elevated fill — no translucency over the reactor.
     g = QLinearGradient(0, 0, 0, H)
-    g.setColorAt(0.0, blend(C.WHITE, 0.06, C.PANEL))
+    g.setColorAt(0.0, qcol(C.PANEL))
     g.setColorAt(0.4, qcol(C.PANEL))
-    g.setColorAt(1.0, blend(C.PRI, 0.04, C.PANEL))
+    g.setColorAt(1.0, qcol(C.PANEL2))
     p.setBrush(QBrush(g))
     p.setPen(QPen(blend(C.BORDER_B, 0.55), 1.0))
     p.drawRoundedRect(rect, r, r)

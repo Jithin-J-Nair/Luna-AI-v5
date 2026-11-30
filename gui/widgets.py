@@ -508,7 +508,7 @@ class _CameraPreview(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             _CameraPreview {{
-                background: rgba(0, 6, 10, 242);
+                background: {C.DARK};
                 border: 1px solid {C.PRI};
                 border-radius: 6px;
             }}

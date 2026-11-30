@@ -51,7 +51,7 @@ class SetupOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             SetupOverlay {{
-                background: rgba(1, 5, 9, 236);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 10px;
             }}
@@ -294,7 +294,7 @@ class CustomizeOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             CustomizeOverlay {{
-                background: rgba(1, 5, 9, 236);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 10px;
             }}
@@ -510,7 +510,7 @@ class PluginManagerOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             PluginManagerOverlay {{
-                background: rgba(1, 5, 9, 236);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 10px;
             }}
@@ -651,7 +651,7 @@ class ConfirmBanner(_HudOverlay):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             ConfirmBanner {{
-                background: rgba(14, 3, 0, 250);
+                background: {C.DARK};
                 border: 1px solid {C.ACC};
                 border-radius: 10px;
             }}
@@ -749,7 +749,7 @@ class AudioDeviceOverlay(_HudOverlay):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             AudioDeviceOverlay {{
-                background: rgba(1, 5, 9, 236);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 10px;
             }}
@@ -1088,7 +1088,7 @@ class MemoryOverlay(_HudOverlay):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             MemoryOverlay {{
-                background: rgba(1, 5, 9, 236);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 10px;
             }}
@@ -1309,7 +1309,7 @@ class ClipboardPanel(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             ClipboardPanel {{
-                background: rgba(0, 8, 14, 248);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 10px;
             }}
@@ -1403,7 +1403,7 @@ class PluginSettingsOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             PluginSettingsOverlay {{
-                background: rgba(1, 5, 9, 236);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 10px;
             }}
@@ -1654,7 +1654,7 @@ class RemoteKeyOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(f"""
             RemoteKeyOverlay {{
-                background: rgba(0, 4, 12, 0.95);
+                background: {C.DARK};
                 border: 1px solid {C.BORDER_B};
                 border-radius: 14px;
             }}
