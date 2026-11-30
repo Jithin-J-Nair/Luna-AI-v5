@@ -24,7 +24,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import (
     QBrush, QColor, QConicalGradient, QDragEnterEvent, QDropEvent, QFont,
     QFontDatabase, QKeySequence, QLinearGradient, QPainter, QPainterPath,
-    QPen, QPixmap, QRadialGradient, QRegion, QShortcut,
+    QPen, QPixmap, QRadialGradient, QShortcut,
 )
 from PyQt6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
@@ -130,6 +130,8 @@ class HudCanvas(QWidget):
         self._reactor_web = None
         self._reactor_web_ready = False
         self._reactor_web_t = 0.0
+        self._reactor_frame: QPixmap | None = None
+        self._reactor_frame_side = 0
         self._reactor_html = BASE_DIR / "assets" / "luna_arc_reactor_embed.html"
         self._init_reactor_web()
 
@@ -138,7 +140,12 @@ class HudCanvas(QWidget):
         self._tmr.start(16)
 
     def _init_reactor_web(self) -> None:
-        """Load the user-supplied Arc Reactor HTML into a child web view."""
+        """Load the Arc Reactor HTML into an off-canvas web view.
+
+        Chromium's surface ignores Qt masks on Linux and paints a hard square
+        plate. We keep the view off-screen, grab frames, and draw them with a
+        circular clip in paintEvent instead.
+        """
         if not HAVE_WEB_REACTOR or not self._reactor_html.exists():
             return
         try:
@@ -150,12 +157,16 @@ class HudCanvas(QWidget):
             st.setAttribute(QWebEngineSettings.WebAttribute.Accelerated2dCanvasEnabled, True)
             st.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
             st.setAttribute(QWebEngineSettings.WebAttribute.ShowScrollBars, False)
-            web.setStyleSheet("background: transparent; border: none;")
-            web.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-            page.setBackgroundColor(Qt.GlobalColor.transparent)
+            web.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+            page.setBackgroundColor(QColor(C.DARK))
             page.loadFinished.connect(self._on_reactor_web_loaded)
-            web.setUrl(QUrl.fromLocalFile(str(self._reactor_html)))
-            web.hide()
+            # Cache-bust so margin/clip CSS changes always load.
+            url = QUrl.fromLocalFile(str(self._reactor_html))
+            url.setQuery("v=circle3")
+            web.setUrl(url)
+            web.resize(320, 320)
+            web.move(-4000, -4000)
+            web.show()
             self._reactor_web = web
         except Exception:
             self._reactor_web = None
@@ -164,29 +175,35 @@ class HudCanvas(QWidget):
         self._reactor_web_ready = bool(ok)
 
     def _reactor_rect(self, W: int, H: int) -> QRect:
-        """Rect for the reactor centrepiece — true centre of the HUD band.
-
-        Kept square for the web view, but the rings are drawn with margin and
-        the widget is masked to an ellipse so no hard square edge shows.
-        """
+        """Rect for the reactor centrepiece — true centre of the HUD band."""
         cx, cy = W / 2.0, H / 2.0
         fw = min(W, H)
         sy = min(cy + fw * 0.38, H - 74.0)
         band_t = 30.0
         band_h = max(60.0, sy - 14.0 - band_t)
-        # Leave a little air in the band so the glow never kisses the HUD edge.
-        side = int(max(120.0, min(band_h * 0.88, W * 0.56)))
+        # Stay inside the band with clear margin so the circle is never cropped
+        # by the HUD rectangle when a lower panel opens.
+        side = int(max(120.0, min(band_h * 0.78, W * 0.50)))
         x = int(round(cx - side / 2.0))
         y = int(round(band_t + (band_h - side) / 2.0))
         return QRect(x, y, side, side)
 
-    def _apply_reactor_mask(self, side: int) -> None:
-        """Clip the web reactor to a circle — WebEngine often paints an opaque
-        square plate on Linux, which reads as a hard cut-off frame."""
+    def _capture_reactor_frame(self, side: int) -> None:
+        """Grab the off-screen web reactor at `side`×`side` for circular blit."""
         web = self._reactor_web
-        if web is None or side <= 0:
+        if web is None or not self._reactor_web_ready or side < 64:
             return
-        web.setMask(QRegion(0, 0, side, side, QRegion.RegionType.Ellipse))
+        if web.width() != side or web.height() != side:
+            web.resize(side, side)
+            web.move(-side - 80, -side - 80)
+        try:
+            pm = web.grab()
+        except Exception:
+            return
+        if pm.isNull() or pm.width() < 8:
+            return
+        self._reactor_frame = pm
+        self._reactor_frame_side = side
 
     def _sync_reactor_web(self, amp: float) -> None:
         """Push live HUD state into the HTML reactor animation."""
@@ -213,6 +230,10 @@ class HudCanvas(QWidget):
             self._reactor_web.page().runJavaScript(js)
         except Exception:
             pass
+        # Refresh the circular blit source; cheap relative to a Chromium composite.
+        side = self._reactor_frame_side or self._reactor_web.width()
+        if side >= 64:
+            self._capture_reactor_frame(side)
 
     def glance(self, dx: float, dy: float, hold: float = 1.1) -> None:
         """Ask the avatar to look somewhere for a moment (see HoloAvatar.glance)."""
@@ -660,13 +681,22 @@ class HudCanvas(QWidget):
             self._avatar.paint(p, cx, head_cy, r_head, main, acc, qcol(C.BG))
         elif self._reactor_web is not None and self._reactor_web_ready:
             rr = self._reactor_rect(W, H)
-            if self._reactor_web.geometry() != rr:
-                self._reactor_web.setGeometry(rr)
-                self._apply_reactor_mask(rr.width())
-            if self._reactor_web.isHidden():
-                self._reactor_web.show()
-                self._apply_reactor_mask(rr.width())
-            self._reactor_web.raise_()
+            if (self._reactor_frame is None
+                    or self._reactor_frame_side != rr.width()):
+                self._capture_reactor_frame(rr.width())
+            pm = self._reactor_frame
+            if pm is not None and not pm.isNull():
+                p.save()
+                p.setRenderHint(QPainter.RenderHint.Antialiasing)
+                p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+                clip = QPainterPath()
+                clip.addEllipse(QRectF(rr))
+                p.setClipPath(clip)
+                p.drawPixmap(rr, pm)
+                p.restore()
+            else:
+                r = min(W * 0.25, band_h / 2.2)
+                self._paint_core(p, cx, band_t + band_h / 2.0, r, W, band_h)
         elif self._reactor is not None:
             ext = Reactor3D.TOP + Reactor3D.BOTTOM
             r = min(W * 0.25, band_h / ext)
