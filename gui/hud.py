@@ -24,7 +24,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import (
     QBrush, QColor, QConicalGradient, QDragEnterEvent, QDropEvent, QFont,
     QFontDatabase, QKeySequence, QLinearGradient, QPainter, QPainterPath,
-    QPen, QPixmap, QRadialGradient, QShortcut,
+    QPen, QPixmap, QRadialGradient, QRegion, QShortcut,
 )
 from PyQt6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
@@ -164,17 +164,29 @@ class HudCanvas(QWidget):
         self._reactor_web_ready = bool(ok)
 
     def _reactor_rect(self, W: int, H: int) -> QRect:
-        """Rect for the reactor centrepiece — true centre of the HUD band."""
+        """Rect for the reactor centrepiece — true centre of the HUD band.
+
+        Kept square for the web view, but the rings are drawn with margin and
+        the widget is masked to an ellipse so no hard square edge shows.
+        """
         cx, cy = W / 2.0, H / 2.0
         fw = min(W, H)
         sy = min(cy + fw * 0.38, H - 74.0)
         band_t = 30.0
         band_h = max(60.0, sy - 14.0 - band_t)
-        side = int(max(120.0, min(band_h * 0.96, W * 0.62)))
-        # Round from the band centre so a half-pixel never biases left/up.
+        # Leave a little air in the band so the glow never kisses the HUD edge.
+        side = int(max(120.0, min(band_h * 0.88, W * 0.56)))
         x = int(round(cx - side / 2.0))
         y = int(round(band_t + (band_h - side) / 2.0))
         return QRect(x, y, side, side)
+
+    def _apply_reactor_mask(self, side: int) -> None:
+        """Clip the web reactor to a circle — WebEngine often paints an opaque
+        square plate on Linux, which reads as a hard cut-off frame."""
+        web = self._reactor_web
+        if web is None or side <= 0:
+            return
+        web.setMask(QRegion(0, 0, side, side, QRegion.RegionType.Ellipse))
 
     def _sync_reactor_web(self, amp: float) -> None:
         """Push live HUD state into the HTML reactor animation."""
@@ -650,8 +662,10 @@ class HudCanvas(QWidget):
             rr = self._reactor_rect(W, H)
             if self._reactor_web.geometry() != rr:
                 self._reactor_web.setGeometry(rr)
+                self._apply_reactor_mask(rr.width())
             if self._reactor_web.isHidden():
                 self._reactor_web.show()
+                self._apply_reactor_mask(rr.width())
             self._reactor_web.raise_()
         elif self._reactor is not None:
             ext = Reactor3D.TOP + Reactor3D.BOTTOM
