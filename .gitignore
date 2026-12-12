@@ -18,6 +18,14 @@ config/whatsapp_web/          # a LINKED WhatsApp session — committing it hand
 # ── Personal data the assistant accumulates about you ─────────────────────────
 memory/long_term.json
 memory/*.db
+memory/water_state.json
+memory/pomodoro_state.json
+uploads/                          # files sent from the phone dashboard
+providers/voices/                 # Piper voices downloaded on demand
+
+# ── Config written beside api_keys.json (the real file is ignored above) ─────
+config/api_keys.json.tmp
+config/api_keys.json.broken-*
 
 # ── Python build noise ────────────────────────────────────────────────────────
 __pycache__/
